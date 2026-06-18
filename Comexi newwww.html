@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comexi F2 — Gestion Devis</title>
+<style>
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#e8f0fb;--surface:#ffffff;--surface2:#dce8f7;--surface3:#c8daf2;
+  --border:#b0cae8;--border2:#8ab0d8;
+  --blue:#1d6fcf;--blue-dim:rgba(29,111,207,.12);
+  --green:#16a34a;--green-dim:rgba(22,163,74,.1);
+  --amber:#b45309;--amber-dim:rgba(180,83,9,.1);
+  --red:#dc2626;--red-dim:rgba(220,38,38,.1);
+  --purple:#7c3aed;--purple-dim:rgba(124,58,237,.1);
+  --text:#0f172a;--muted:#4a6080;--muted2:#2d4a6e;
+  --mono:Arial,Helvetica,sans-serif;--sans:Arial,Helvetica,sans-serif;
+  --r:8px;--r2:12px;
+}
+body{background:var(--bg);color:#111 !important;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden;background-image:linear-gradient(135deg,#ddeeff 0%,#eef5ff 50%,#d4e8ff 100%)}
+
+/* ── UTILITIES ── */
+.hidden{display:none}
+.mono{font-family:Arial,Helvetica,sans-serif}
+.muted{color:var(--muted)}
+
+/* ── LOGIN ── */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#c8ddf8 0%,#e8f3ff 50%,#d0e5fb 100%)}
+.login-box{width:480px;max-width:95vw}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-badge{display:inline-block;background:#1d6fcf;color:#fff;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:600;letter-spacing:.1em;padding:5px 12px;border-radius:4px;margin-bottom:12px}
+.login-title{font-size:24px;font-weight:700;letter-spacing:-.02em;color:#0f2d5a}
+.login-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.login-card{background:#ffffff;border:1.5px solid #93b8e0;border-radius:var(--r2);padding:28px;box-shadow:0 8px 32px rgba(29,111,207,.12)}
+.field{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.field:last-of-type{margin-bottom:0}
+label{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#1d4e8a;margin-bottom:6px;display:block}
+input,select{
+  background:#fff;
+  border:3px solid #4a90d9;
+  border-radius:10px;
+  color:#111 !important;
+  -webkit-text-fill-color:#111 !important;
+  opacity:1;
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:19px;
+  font-weight:700;
+  padding:15px 16px;
+  width:100%;
+  outline:none;
+  box-sizing:border-box;
+  min-height:54px;
+  -webkit-appearance:none;
+  appearance:none;
+  display:block;
+}
+input:focus,select:focus{
+  border-color:#1255b0;
+  box-shadow:0 0 0 4px rgba(29,111,207,.2);
+}
+input::placeholder{
+  color:#aac8e0;
+  -webkit-text-fill-color:#aac8e0;
+  font-size:14px;
+  font-weight:400;
+}
+select option{background:#fff;color:#111}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{display:none}
+input:focus,select:focus{border-color:var(--blue)}
+select option{background:var(--surface2)}
+.error-msg{background:var(--red-dim);border:1px solid rgba(239,68,68,.25);border-radius:var(--r);color:var(--red);font-size:12px;padding:8px 12px;margin-bottom:14px;display:none}
+/* ── ROLE CARDS ── */
+.role-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:4px}
+.role-card{background:#f0f7ff;border:2px solid #93b8e0;border-radius:var(--r2);padding:28px 20px;text-align:center;cursor:pointer;transition:all .2s;user-select:none}
+.role-card:hover{border-color:#1d6fcf;background:#dceeff;transform:translateY(-2px);box-shadow:0 4px 16px rgba(29,111,207,.15)}
+.role-card.selected-admin{border-color:var(--blue);background:var(--blue-dim)}
+.role-card.selected-emp{border-color:var(--green);background:var(--green-dim)}
+.role-icon{font-size:36px;margin-bottom:12px}
+.role-name{font-size:16px;font-weight:700;margin-bottom:6px;color:#0f2d5a}
+.role-desc{font-size:11px;color:var(--muted);line-height:1.5}
+#pass-step{display:none}
+.back-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;margin-bottom:14px;padding:0}
+.back-btn:hover{color:var(--text)}
+.login-box{width:480px;max-width:95vw}
+/* ── ROLE CARDS ── */
+.login-box{width:480px;max-width:95vw}
+.role-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:4px}
+.role-card{background:var(--surface2);border:2px solid var(--border);border-radius:var(--r2);padding:28px 20px;text-align:center;cursor:pointer;transition:all .2s;user-select:none}
+.role-card:hover{border-color:var(--border2);background:var(--surface3);transform:translateY(-2px)}
+.role-card.selected-admin{border-color:var(--blue);background:var(--blue-dim)}
+.role-card.selected-emp{border-color:var(--green);background:var(--green-dim)}
+.role-icon{font-size:36px;margin-bottom:12px}
+.role-name{font-size:15px;font-weight:700;margin-bottom:4px}
+.role-desc{font-size:11px;color:var(--muted);line-height:1.5}
+#pass-step{display:none;margin-top:0}
+.back-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px;margin-bottom:14px;padding:0}
+.back-btn:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:var(--r);border:none;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;transition:all .15s;text-decoration:none}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:#2563eb}
+.btn-ghost{background:#fff;color:#2d5a8e;border:1.5px solid #93b8e0}.btn-ghost:hover{color:#0f172a;border-color:#1d6fcf;background:#f0f7ff}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:#16a34a}
+.btn-red{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.25)}.btn-red:hover{background:rgba(239,68,68,.2)}
+.btn-amber{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,.25)}.btn-amber:hover{background:rgba(245,158,11,.2)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-block{width:100%;margin-top:20px}
+.btn-print-devis{background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,.25)}.btn-print-devis:hover{background:rgba(34,197,94,.2)}
+
+/* ── APP LAYOUT ── */
+#app-screen{display:none;flex-direction:column;min-height:100vh}
+/* TOPBAR */
+.topbar{background:#1d6fcf;border-bottom:1px solid #1558a8;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.app-badge{background:rgba(255,255,255,.25);color:#fff;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:600;letter-spacing:.1em;padding:3px 8px;border-radius:4px;border:1px solid rgba(255,255,255,.3)}
+.app-title{font-size:14px;font-weight:600}
+.topbar-nav{display:flex;gap:4px}
+.nav-btn{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:6px;border:none;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:500;background:transparent;color:rgba(255,255,255,.75);transition:all .15s}
+.nav-btn:hover{background:rgba(255,255,255,.15);color:#fff}
+.nav-btn.active{background:rgba(255,255,255,.2);color:#fff;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.user-badge{display:flex;align-items:center;gap:8px}
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.avatar-admin{background:linear-gradient(135deg,var(--blue),#6366f1)}
+.avatar-emp{background:linear-gradient(135deg,var(--green),#06b6d4)}
+.user-info{line-height:1.3}
+.user-name{font-size:12px;font-weight:600;color:#fff}
+.user-role{font-size:10px;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.05em}
+
+/* ── MAIN CONTENT ── */
+.main{flex:1;padding:24px}
+.page{display:none}
+.page.active{display:block}
+
+/* ── DASHBOARD ── */
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:#ffffff;border:1.5px solid #b0cae8;border-radius:var(--r2);padding:18px 20px;box-shadow:0 2px 8px rgba(29,111,207,.07)}
+.stat-label{font-size:11px;color:#2d5a8e;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;font-weight:600}
+.stat-value{font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:600}
+.stat-sub{font-size:11px;color:#4a6080;margin-top:4px}
+
+/* ── SECTION HEADERS ── */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:15px;font-weight:600;color:#0f2d5a}
+
+/* ── DEVIS TABLE ── */
+.devis-table{background:#ffffff;border:1.5px solid #b0cae8;border-radius:var(--r2);overflow:hidden;box-shadow:0 2px 8px rgba(29,111,207,.06)}
+.table-header{display:grid;grid-template-columns:80px 1fr 130px 120px 130px 140px;gap:0;padding:10px 16px;border-bottom:1.5px solid #b0cae8;background:#dce8f7}
+.table-header span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#1d6fcf}
+.devis-row{display:grid;grid-template-columns:80px 1fr 130px 120px 130px 140px;gap:0;padding:13px 16px;border-bottom:1px solid #ccdff0;align-items:center;transition:background .1s}
+.devis-row:last-child{border-bottom:none}
+.devis-row:hover{background:#eaf3ff}
+.devis-ref{font-family:Arial,Helvetica,sans-serif;font-size:12px;color:var(--muted2)}
+.devis-desc{font-size:13px;font-weight:500;color:#0f172a}
+.devis-client{font-size:12px;color:var(--muted)}
+.devis-montant{font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:600}
+.devis-date{font-size:12px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+.badge-pending{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.badge-approved{background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.badge-rejected{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.row-actions{display:flex;gap:6px}
+.empty-state{text-align:center;padding:48px 20px;color:#4a6080}
+.empty-icon{font-size:36px;margin-bottom:12px}
+.empty-text{font-size:14px;font-weight:500;color:var(--muted2);margin-bottom:4px}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(10,40,100,.4);backdrop-filter:blur(6px);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:#f5f9ff;border:1.5px solid #93b8e0;border-radius:var(--r2);width:100%;max-width:1000px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(29,111,207,.2)}
+.modal-header{padding:18px 24px;border-bottom:1.5px solid #b0cae8;background:#1d6fcf;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-radius:var(--r2) var(--r2) 0 0}
+.modal-title{font-size:15px;font-weight:600;color:#fff}
+.modal-close{background:none;border:none;color:rgba(255,255,255,.75);cursor:pointer;font-size:20px;line-height:1;padding:2px 6px;border-radius:4px}.modal-close:hover{color:#fff;background:rgba(255,255,255,.15)}
+.modal-body{padding:24px;overflow-y:auto;flex:1}
+.modal-footer{padding:16px 24px;border-top:1.5px solid #b0cae8;background:#f0f7ff;display:flex;gap:10px;justify-content:flex-end;flex-shrink:0}
+
+/* ── FORM DEVIS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-grid.cols-3{grid-template-columns:1fr 1fr 1fr} @media(max-width:600px){.form-grid,.form-grid.cols-3{grid-template-columns:1fr 1fr}}
+.form-grid.cols-1{grid-template-columns:1fr}
+.card-section{background:#eaf3ff;border:2px solid #93b8e0;border-radius:12px;padding:22px;margin-bottom:20px}
+.card-section-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#1d6fcf;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.unit-field{display:flex;flex-direction:column;gap:0}
+.unit-field input{padding-right:16px}
+.unit{
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  color:#4a80b8;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  margin-top:4px;
+  text-align:right;
+  pointer-events:none;
+  font-family:Arial,Helvetica,sans-serif;
+}
+.unit-field{position:relative}
+
+/* COMPLEXAGE */
+.couche-block{padding-top:12px;margin-top:12px;border-top:1px solid var(--border)}
+.couche-block:first-child{padding-top:0;margin-top:0;border-top:none}
+.couche-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+
+/* ── RESULT SIDEBAR ── */
+.modal-layout{display:grid;grid-template-columns:1fr 300px;gap:16px}
+.result-panel{background:#ffffff;border:1.5px solid #93b8e0;border-radius:var(--r2);position:sticky;top:0;align-self:start;box-shadow:0 4px 20px rgba(29,111,207,.1)}
+.result-top{background:linear-gradient(135deg,#1d6fcf,#0a4fa8);border-bottom:1px solid #1558a8;padding:16px 18px;border-radius:var(--r2) var(--r2) 0 0}
+.result-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:4px}
+.result-price{font-family:Arial,Helvetica,sans-serif;font-size:26px;font-weight:600;color:#fff}
+.result-body{padding:14px 16px}
+.cost-line{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #ccdff0}
+.cost-line:last-child{border-bottom:none}
+.cost-lbl{font-size:11px;color:#2d5a8e;display:flex;align-items:center;gap:5px}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex-shrink:0}
+.cost-val{font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:600}
+.divider-line{height:1px;background:#b0cae8;margin:8px 0}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0 0}
+.total-lbl{font-size:13px;font-weight:600;color:#0f172a}
+.total-val{font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:600;color:var(--blue)}
+.marge-section{padding:0 16px 14px}
+.marge-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.marge-title{font-size:11px;color:#2d5a8e;font-weight:600}
+.marge-badge{background:#dceeff;color:#1d6fcf;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:600;padding:2px 10px;border-radius:20px;border:1px solid #93b8e0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:#93b8e0;border-radius:2px;outline:none;padding:0;border:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#1d6fcf;cursor:pointer;box-shadow:0 2px 6px rgba(29,111,207,.3)}
+.unit-prices{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 16px}
+.up-item{background:#e8f5ee;border:1px solid #86c9a0;border-radius:6px;padding:8px;text-align:center}
+.up-label{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:2px}
+.up-val{font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:600;color:#15803d}
+
+/* ── ADMIN PANEL ── */
+.admin-section{background:#ffffff;border:1.5px solid #b0cae8;border-radius:var(--r2);overflow:hidden;margin-bottom:20px;box-shadow:0 2px 8px rgba(29,111,207,.07)}
+.admin-section-header{padding:14px 18px;border-bottom:1.5px solid #b0cae8;background:#dce8f7;display:flex;align-items:center;justify-content:space-between}
+.admin-section-title{font-size:13px;font-weight:600}
+.employee-row{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--border)}
+.employee-row:last-child{border-bottom:none}
+.emp-info{display:flex;align-items:center;gap:12px}
+.emp-meta{line-height:1.4}
+.emp-name{font-size:13px;font-weight:600}
+.emp-username{font-size:11px;color:var(--muted);font-family:Arial,Helvetica,sans-serif}
+
+/* ── NOTIFICATION ── */
+.notif{position:fixed;bottom:24px;right:24px;z-index:999;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 18px;font-size:13px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,.4);transform:translateY(80px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:10px;max-width:320px}
+.notif.show{transform:translateY(0);opacity:1}
+.notif-green{border-color:rgba(34,197,94,.3);color:var(--green)}
+.notif-blue{border-color:rgba(59,130,246,.3);color:var(--blue)}
+.notif-red{border-color:rgba(239,68,68,.3);color:var(--red)}
+
+/* ── PRINT ── */
+@media print{
+  .topbar,.modal-overlay,.notif{display:none}
+  .print-area{display:block}
+  body{background:#fff;color:#111}
+}
+.print-area{display:none}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .dash-grid{grid-template-columns:1fr 1fr}
+  .table-header,.devis-row{grid-template-columns:70px 1fr 100px 80px}
+  .table-header span:nth-child(3),.devis-row>*:nth-child(3),
+  .table-header span:nth-child(6),.devis-row>*:nth-child(6){display:none}
+  .modal-layout{grid-template-columns:1fr}
+  .modal{max-height:95vh}
+  .form-grid,.form-grid.cols-3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:420px){
+  .form-grid,.form-grid.cols-3{grid-template-columns:1fr}
+}
+
+
+/* iOS fix */
+input:not([type=range]),select{color:#111 !important;-webkit-text-fill-color:#111 !important;font-size:19px;font-weight:700;font-family:Arial,sans-serif}
+
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-badge">COMEXI F2</div>
+      <div class="login-title">Gestion des Devis</div>
+      <div class="login-sub">Flexographie · Impression industrielle</div>
+    </div>
+    <div class="login-card">
+
+      <!-- ETAPE 1 : choix du role -->
+      <div id="role-step">
+        <div style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:16px;letter-spacing:.02em">Qui êtes-vous ?</div>
+        <div class="role-cards">
+          <div class="role-card" id="card-admin" onclick="selectRole('admin')">
+            <div class="role-icon">🛡️</div>
+            <div class="role-name">Administrateur</div>
+            <div class="role-desc">Valider les devis et gérer les comptes</div>
+          </div>
+          <div class="role-card" id="card-emp" onclick="selectRole('employee')">
+            <div class="role-icon">👷</div>
+            <div class="role-name">Employé</div>
+            <div class="role-desc">Créer et consulter les devis</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ETAPE 2 : identifiants -->
+      <div id="pass-step">
+        <button class="back-btn" onclick="backToRoles()">← Changer de rôle</button>
+        <div id="selected-role-display" style="display:flex;align-items:center;gap:10px;background:var(--surface3);border-radius:var(--r);padding:10px 14px;margin-bottom:16px">
+          <span id="role-icon-display" style="font-size:22px"></span>
+          <div>
+            <div id="role-name-display" style="font-size:13px;font-weight:600"></div>
+            <div style="font-size:11px;color:var(--muted)">Entrez vos identifiants</div>
+          </div>
+        </div>
+        <div class="error-msg" id="login-error">Identifiant ou mot de passe incorrect.</div>
+        <div class="field">
+          <label>Identifiant</label>
+          <input type="text" id="login-user" placeholder="ex : jean.dupont" autocomplete="username">
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>Mot de passe</label>
+          <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary btn-block" id="login-btn" onclick="doLogin()">Se connecter</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app-screen">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="app-badge">COMEXI F2</div>
+      <div class="topbar-nav">
+        <button class="nav-btn active" id="nav-dash" onclick="showPage('dash')">📊 Tableau de bord</button>
+        <button class="nav-btn" id="nav-devis" onclick="showPage('devis')">📋 Devis</button>
+        <button class="nav-btn" id="nav-laize" onclick="showPage('laize')">📏 Laize</button>
+        <button class="nav-btn" id="nav-admin" onclick="showPage('admin')" id="nav-admin-btn">⚙️ Admin</button>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-badge">
+        <div class="avatar" id="top-avatar"></div>
+        <div class="user-info">
+          <div class="user-name" id="top-name"></div>
+          <div class="user-role" id="top-role"></div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Déconnexion</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dash">
+      <div class="dash-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total devis</div>
+          <div class="stat-value" id="stat-total" style="color:var(--blue)">0</div>
+          <div class="stat-sub">Tous les devis</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">En attente</div>
+          <div class="stat-value" id="stat-pending" style="color:var(--amber)">0</div>
+          <div class="stat-sub">À valider</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Approuvés</div>
+          <div class="stat-value" id="stat-approved" style="color:var(--green)">0</div>
+          <div class="stat-sub">Prêts à imprimer</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Valeur totale</div>
+          <div class="stat-value" id="stat-value" style="color:var(--purple);font-size:16px">0 F</div>
+          <div class="stat-sub">Devis approuvés</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Devis récents</div>
+        <button class="btn btn-primary btn-sm" onclick="openNewDevis()">+ Nouveau devis</button>
+      </div>
+      <div class="devis-table">
+        <div class="table-header">
+          <span>Réf.</span><span>Description</span><span>Client</span><span>Montant</span><span>Statut</span><span>Actions</span>
+        </div>
+        <div id="dash-devis-list"></div>
+      </div>
+    </div>
+
+    <!-- DEVIS PAGE -->
+    <div class="page" id="page-devis">
+      <div class="section-header">
+        <div class="section-title">Tous les devis</div>
+        <button class="btn btn-primary btn-sm" onclick="openNewDevis()">+ Nouveau devis</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <button class="btn btn-sm btn-ghost filter-btn active" data-filter="all" onclick="filterDevis('all',this)">Tous</button>
+        <button class="btn btn-sm btn-ghost filter-btn" data-filter="pending" onclick="filterDevis('pending',this)">⏳ En attente</button>
+        <button class="btn btn-sm btn-ghost filter-btn" data-filter="approved" onclick="filterDevis('approved',this)">✅ Approuvés</button>
+        <button class="btn btn-sm btn-ghost filter-btn" data-filter="rejected" onclick="filterDevis('rejected',this)">❌ Rejetés</button>
+      </div>
+      <div class="devis-table">
+        <div class="table-header">
+          <span>Réf.</span><span>Description</span><span>Client</span><span>Montant</span><span>Statut</span><span>Actions</span>
+        </div>
+        <div id="full-devis-list"></div>
+      </div>
+    </div>
+
+    <!-- LAIZE PAGE -->
+    <div class="page" id="page-laize">
+      <div class="section-header">
+        <div class="section-title">📏 Calculateur de Déchets de Laize</div>
+      </div>
+
+      <!-- CALCULATEUR -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px">
+
+        <!-- SAISIE -->
+        <div style="background:#fff;border:2px solid #4a90d9;border-radius:12px;padding:24px">
+          <div style="font-size:13px;font-weight:800;color:#1d6fcf;text-transform:uppercase;letter-spacing:.04em;margin-bottom:20px">➕ Ajouter une laize</div>
+
+          <div class="field">
+            <label>Matière</label>
+            <select id="lz-type" onchange="calcLaize()">
+              <option>PE</option><option>PP</option><option>BOPP</option>
+              <option>CAST</option><option>CAST METALISÉ</option>
+              <option>PET</option><option>PVC</option><option>ALU</option>
+              <option>PET METALISÉ</option><option>BOPP METALISÉ</option>
+              <option>Shrink Film</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Laize demandée client <span style="font-size:11px;font-weight:700;color:#4a90d9">(mm)</span></label>
+            <input type="number" id="lz-client" value="790" min="1" oninput="calcLaize()">
+          </div>
+          <div class="field">
+            <label>Laize disponible stock <span style="font-size:11px;font-weight:700;color:#4a90d9">(mm)</span></label>
+            <input type="number" id="lz-stock" value="820" min="1" oninput="calcLaize()">
+          </div>
+          <div class="field">
+            <label>Nb. pistes</label>
+            <input type="number" id="lz-pistes" value="1" min="1" oninput="calcLaize()">
+          </div>
+          <div class="field">
+            <label>Quantité <span style="font-size:11px;font-weight:700;color:#4a90d9">(kg)</span></label>
+            <input type="number" id="lz-qte" value="500" min="1" oninput="calcLaize()">
+          </div>
+          <div class="field">
+            <label>Prix matière <span style="font-size:11px;font-weight:700;color:#4a90d9">(F/kg)</span></label>
+            <input type="number" id="lz-prix" value="1200" min="0" oninput="calcLaize()">
+          </div>
+          <button class="btn btn-primary btn-block" style="margin-top:8px" onclick="addLaizeLine()">➕ Ajouter cette laize</button>
+        </div>
+
+        <!-- RÉSULTAT INSTANTANÉ -->
+        <div style="background:#fff;border:2px solid #4a90d9;border-radius:12px;padding:24px">
+          <div style="font-size:13px;font-weight:800;color:#1d6fcf;text-transform:uppercase;letter-spacing:.04em;margin-bottom:20px">📊 Résultat instantané</div>
+          <div id="lz-result">
+            <div style="color:#94a3b8;text-align:center;padding:40px 0;font-size:13px">Remplissez les cases à gauche</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLEAU DES LAIZES AJOUTÉES -->
+      <div style="background:#fff;border:2px solid #4a90d9;border-radius:12px;overflow:hidden">
+        <div style="background:#dce8f7;padding:14px 18px;border-bottom:2px solid #4a90d9;display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:13px;font-weight:800;color:#1d6fcf;text-transform:uppercase;letter-spacing:.04em">📋 Toutes les laizes</span>
+          <button class="btn btn-ghost btn-sm" onclick="clearLaizes()">🗑 Effacer tout</button>
+        </div>
+        <div id="lz-table-header" style="display:grid;grid-template-columns:80px 60px 90px 90px 70px 70px 80px 100px 80px;gap:0;padding:10px 16px;background:#eaf3ff;border-bottom:1px solid #b0cae8">
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#1d6fcf">Matière</span>
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#1d6fcf">Pistes</span>
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#1d6fcf">Lz. client</span>
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#1d6fcf">Lz. stock</span>
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#1d6fcf">Déchet</span>
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#1d6fcf">Perte %</span>
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#1d6fcf">Qté (kg)</span>
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#1d6fcf">Coût déchet</span>
+          <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#1d6fcf">Action</span>
+        </div>
+        <div id="lz-lines">
+          <div style="text-align:center;padding:32px;color:#94a3b8;font-size:13px">Aucune laize ajoutée</div>
+        </div>
+        <div id="lz-total-row" style="display:none;background:#1d6fcf;padding:14px 16px;display:grid;grid-template-columns:80px 60px 90px 90px 70px 70px 80px 100px 80px;gap:0;align-items:center">
+          <span style="color:#fff;font-weight:800;font-size:13px;grid-column:span 6">TOTAL</span>
+          <span id="lz-total-qte" style="color:#fff;font-weight:800;font-family:Arial;font-size:13px"></span>
+          <span id="lz-total-cout" style="color:#fff;font-weight:800;font-family:Arial;font-size:13px"></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN PAGE -->
+    <div class="page" id="page-admin">
+      <div class="section-header">
+        <div class="section-title">⚙️ Administration</div>
+      </div>
+
+      <!-- EMPLOYEES -->
+      <div class="admin-section">
+        <div class="admin-section-header">
+          <div class="admin-section-title">👷 Employés</div>
+          <button class="btn btn-primary btn-sm" onclick="openAddEmployee()">+ Ajouter</button>
+        </div>
+        <div id="employee-list"></div>
+      </div>
+
+      <!-- DEVIS EN ATTENTE -->
+      <div class="admin-section">
+        <div class="admin-section-header">
+          <div class="admin-section-title">⏳ Devis en attente de validation</div>
+          <span class="badge badge-pending" id="pending-count">0</span>
+        </div>
+        <div class="devis-table" style="border:none;border-radius:0">
+          <div class="table-header">
+            <span>Réf.</span><span>Description</span><span>Client</span><span>Montant</span><span>Employé</span><span>Actions</span>
+          </div>
+          <div id="admin-pending-list"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ═══ MODAL DEVIS ═══ -->
+<div class="modal-overlay" id="devis-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-devis-title">Nouveau devis</div>
+      <button class="modal-close" onclick="closeModal('devis-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-layout">
+        <!-- LEFT: FORM -->
+        <div>
+          <!-- INFOS -->
+          <div class="card-section">
+            <div class="card-section-title">📋 Informations</div>
+            <div class="form-grid">
+              <div class="field"><label>Client</label><input type="text" id="f-client" placeholder="Nom du client" oninput="calcDevis()"></div>
+              <div class="field"><label>Référence</label><input type="text" id="f-ref" placeholder="DEV-2024-001" oninput="calcDevis()"></div>
+              <div class="field"><label>Description</label><input type="text" id="f-desc" placeholder="Ex: Étiquette savon 500ml" oninput="calcDevis()"></div>
+              <div class="field"><label>Date</label><input type="date" id="f-date" oninput="calcDevis()"></div>
+            </div>
+          </div>
+
+          <!-- PRODUIT -->
+          <div class="card-section">
+            <div class="card-section-title">📐 Produit</div>
+            <div class="form-grid cols-3">
+              <div class="field"><label>Largeur <span style="font-size:11px;font-weight:700;color:#4a90d9;text-transform:uppercase;margin-left:4px">(mm)</span></label><input type="number" id="f-largeur" value="300" min="1" oninput="calcDevis()"></div>
+              <div class="field"><label>Répétition <span style="font-size:11px;font-weight:700;color:#4a90d9;text-transform:uppercase;margin-left:4px">(mm)</span></label><input type="number" id="f-rep" value="450" min="1" oninput="calcDevis()"></div>
+              <div class="field"><label>Nb. de poses</label><input type="number" id="f-poses" value="1" min="1" oninput="calcDevis()"></div>
+              <div class="field"><label>Nb. de pistes</label><input type="number" id="f-pistes" value="1" min="1" oninput="calcDevis()"></div>
+              <div class="field" style="display:none"><input type="number" id="f-couleurs" value="4" min="1" max="10" oninput="calcDevis()"></div>
+              <div class="field"><label>Quantité <span style="font-size:11px;font-weight:700;color:#4a90d9;text-transform:uppercase;margin-left:4px">(kg)</span></label><input type="number" id="f-qte" value="500" min="1" oninput="calcDevis()"></div>
+              <div class="field"><label>Taux de perte <span style="font-size:11px;font-weight:700;color:#4a90d9;text-transform:uppercase;margin-left:4px">(%)</span></label><input type="number" id="f-perte" value="5" min="0" max="100" step="0.5" oninput="updateDechetTotal();calcDevis()"></div>
+            </div>
+          </div>
+
+          <!-- COMPLEXAGE -->
+          <div class="card-section">
+            <div class="card-section-title">🧱 Support & Complexage</div>
+            <div class="field" style="margin-bottom:20px">
+              <label>Nombre de couches (complexage)</label>
+              <select id="f-nb-couches" onchange="toggleCouches()">
+                <option value="1">1 couche</option>
+                <option value="2">2 couches</option>
+                <option value="3">3 couches</option>
+                <option value="4">4 couches</option>
+              </select>
+            </div>
+            <div id="couches-container"></div>
+          </div>
+
+          <!-- ENCRES -->
+          <div class="card-section">
+            <div class="card-section-title">🎨 Encres & Solvant</div>
+
+            <!-- PRIX ENCRE + SOLVANT -->
+            <div class="form-grid" style="margin-bottom:18px">
+              <div class="field"><label>Prix encre <span style="font-size:11px;font-weight:700;color:#4a90d9">(F/kg)</span></label><input type="number" id="f-prix-encre" value="15000" min="0" oninput="calcDevis()"></div>
+              <div class="field"><label>Prix solvant <span style="font-size:11px;font-weight:700;color:#4a90d9">(F/L)</span></label><input type="number" id="f-prix-solvant" value="800" min="0" oninput="calcDevis()"></div>
+              <div class="field"><label>Conso. solvant <span style="font-size:11px;font-weight:700;color:#4a90d9">(L/m)</span></label><input type="number" id="f-conso-solvant" value="0.05" min="0" step="0.01" oninput="calcDevis()"></div>
+            </div>
+
+            <!-- NB COULEURS SELECTOR -->
+            <div class="field" style="margin-bottom:18px">
+              <label>Nombre de couleurs</label>
+              <select id="f-nb-couleurs-sel" onchange="updateNbCouleurs()">
+                <option value="1">1 couleur</option>
+                <option value="2">2 couleurs</option>
+                <option value="3">3 couleurs</option>
+                <option value="4" selected>4 couleurs</option>
+                <option value="5">5 couleurs</option>
+                <option value="6">6 couleurs</option>
+                <option value="7">7 couleurs</option>
+                <option value="8">8 couleurs</option>
+              </select>
+            </div>
+
+            <!-- COULEURS CONTAINER -->
+            <div id="couleurs-container"></div>
+
+            <!-- TOTAL ENCRE -->
+            <div style="margin-top:14px;padding:14px 16px;background:#eaf3ff;border-radius:10px;border:2px solid #4a90d9">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                <div>
+                  <div style="font-size:11px;font-weight:700;color:#1d6fcf;text-transform:uppercase">Total % encre</div>
+                  <div id="f-total-pct-encre" style="font-size:22px;font-weight:800;color:#1d6fcf">0%</div>
+                </div>
+                <div>
+                  <div style="font-size:11px;font-weight:700;color:#1d6fcf;text-transform:uppercase">Conso. totale (g/m²)</div>
+                  <div id="f-total-gm2-encre" style="font-size:22px;font-weight:800;color:#1d6fcf">0 g/m²</div>
+                </div>
+                <div>
+                  <div style="font-size:11px;font-weight:700;color:#1d6fcf;text-transform:uppercase">Quantité encre (kg)</div>
+                  <div id="f-total-kg-encre" style="font-size:22px;font-weight:800;color:#22c55e">0 kg</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MACHINE -->
+          <div class="card-section">
+            <div class="card-section-title">⚙️ Machine</div>
+            <div class="form-grid cols-3">
+              <div class="field"><label>Vitesse <span style="font-size:11px;font-weight:700;color:#4a90d9;text-transform:uppercase;margin-left:4px">(m/min)</span></label><input type="number" id="f-vitesse" value="150" min="1" oninput="calcDevis()"></div>
+              <div class="field"><label>Tps réglage <span style="font-size:11px;font-weight:700;color:#4a90d9;text-transform:uppercase;margin-left:4px">(h)</span></label><input type="number" id="f-reglage" value="2" min="0" step="0.5" oninput="calcDevis()"></div>
+              <div class="field"><label>Coût horaire <span style="font-size:11px;font-weight:700;color:#4a90d9;text-transform:uppercase;margin-left:4px">(F/h)</span></label><input type="number" id="f-cout-h" value="25000" min="0" oninput="calcDevis()"></div>
+            </div>
+          </div>
+
+
+
+          <!-- CLICHÉS -->
+          <div class="card-section">
+            <div class="card-section-title">🖨️ Clichés</div>
+            <div class="form-grid">
+              <div class="field"><label>Nb. clichés</label><input type="number" id="f-nb-cyl" value="4" min="0" oninput="calcDevis()"></div>
+              <div class="field"><label>Coût / cliché <span style="font-size:11px;font-weight:700;color:#4a90d9;text-transform:uppercase;margin-left:4px">(FCFA)</span></label><input type="number" id="f-cout-cyl" value="120000" min="0" oninput="calcDevis()"></div>
+            </div>
+          </div>
+
+          <!-- FRAIS DIVERS -->
+          <div class="card-section">
+            <div class="card-section-title">📦 Frais Divers</div>
+            <div class="field"><label>Frais divers <span style="font-size:11px;font-weight:700;color:#4a90d9;text-transform:uppercase;margin-left:4px">(FCFA)</span></label><input type="number" id="f-divers" value="0" min="0" oninput="calcDevis()"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: RESULT -->
+        <div>
+          <div class="result-panel">
+            <div class="result-top">
+              <div class="result-label">Prix de vente</div>
+              <div class="result-price" id="r-prix">— FCFA</div>
+            </div>
+            <div id="quote_meta" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 14px;background:var(--surface2);font-size:11px"></div>
+            <div class="marge-section" style="padding:14px 16px 0">
+              <div class="marge-header">
+                <span class="marge-title">Marge</span>
+                <span class="marge-badge" id="r-marge-label">25%</span>
+              </div>
+              <input type="range" id="f-marge" min="0" max="100" value="25" oninput="updateMarge(this.value)">
+            </div>
+            <div class="result-body" id="r-breakdown"></div>
+            <div class="unit-prices" id="r-unit-prices"></div>
+          <div style="background:var(--surface2);border-radius:8px;padding:12px 14px;margin:0 16px 16px">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px;font-weight:700">Info Production</div>
+            <div id="prod_info" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('devis-modal')">Annuler</button>
+      <button class="btn btn-primary" id="save-devis-btn" onclick="saveDevis()">💾 Enregistrer le devis</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL VIEW DEVIS ═══ -->
+<div class="modal-overlay" id="view-modal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-header">
+      <div class="modal-title" id="view-modal-title">Devis</div>
+      <button class="modal-close" onclick="closeModal('view-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="view-modal-body"></div>
+    <div class="modal-footer" id="view-modal-footer"></div>
+  </div>
+</div>
+
+<!-- ═══ MODAL ADD EMPLOYEE ═══ -->
+<div class="modal-overlay" id="emp-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <div class="modal-title">Ajouter un employé</div>
+      <button class="modal-close" onclick="closeModal('emp-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Nom complet</label><input type="text" id="emp-name" placeholder="Jean Dupont"></div>
+      <div class="field" style="margin-top:12px"><label>Identifiant</label><input type="text" id="emp-username" placeholder="jean.dupont"></div>
+      <div class="field" style="margin-top:12px"><label>Mot de passe</label><input type="password" id="emp-pass" placeholder="••••••••"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('emp-modal')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveEmployee()">Créer le compte</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA STORE
+// ═══════════════════════════════════════════════
+function loadData() {
+  try {
+    const d = localStorage.getItem('comexi_data');
+    if (d) return JSON.parse(d);
+  } catch(e) { console.warn('localStorage non disponible, mode mémoire'); }
+  return {
+    users: [
+      { id: 'admin', username: 'admin', password: 'admin123', name: 'Administrateur', role: 'admin' }
+    ],
+    devis: [],
+    nextRef: 1
+  };
+}
+function saveData() {
+  try { localStorage.setItem('comexi_data', JSON.stringify(DB)); }
+  catch(e) { console.warn('Sauvegarde localStorage échouée'); }
+}
+let DB = loadData();
+let currentUser = null;
+let editingDevisId = null;
+let currentFilter = 'all';
+
+// ═══════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════
+let selectedRole = null;
+
+function selectRole(role) {
+  selectedRole = role;
+  const isAdmin = role === 'admin';
+  document.getElementById('card-admin').className = 'role-card' + (isAdmin ? ' selected-admin' : '');
+  document.getElementById('card-emp').className = 'role-card' + (!isAdmin ? ' selected-emp' : '');
+  setTimeout(() => {
+    document.getElementById('role-step').style.display = 'none';
+    document.getElementById('pass-step').style.display = 'block';
+    document.getElementById('role-icon-display').textContent = isAdmin ? '🛡️' : '👷';
+    document.getElementById('role-name-display').textContent = isAdmin ? 'Administrateur' : 'Employé';
+    const btn = document.getElementById('login-btn');
+    btn.style.background = isAdmin ? 'var(--blue)' : 'var(--green)';
+    document.getElementById('login-user').focus();
+  }, 180);
+}
+
+function backToRoles() {
+  document.getElementById('pass-step').style.display = 'none';
+  document.getElementById('role-step').style.display = 'block';
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  selectedRole = null;
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const user = DB.users.find(x => x.username === u && x.password === p && (!selectedRole || x.role === selectedRole || (selectedRole === 'employee' && x.role === 'employee')));
+  if (!user) {
+    document.getElementById('login-error').style.display = 'block';
+    return;
+  }
+  document.getElementById('login-error').style.display = 'none';
+  currentUser = user;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'flex';
+  // Avatar & name
+  const isAdmin = user.role === 'admin';
+  document.getElementById('top-avatar').className = 'avatar ' + (isAdmin ? 'avatar-admin' : 'avatar-emp');
+  document.getElementById('top-avatar').textContent = user.name[0].toUpperCase();
+  document.getElementById('top-name').textContent = user.name;
+  document.getElementById('top-role').textContent = isAdmin ? 'Administrateur' : 'Employé';
+  // Hide admin nav if not admin
+  document.getElementById('nav-admin').style.display = isAdmin ? '' : 'none';
+  showPage('dash');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') doLogin();
+});
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  backToRoles();
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  document.getElementById('nav-' + p).classList.add('active');
+  if (p === 'dash') renderDash();
+  if (p === 'devis') renderDevisList();
+  if (p === 'admin') renderAdmin();
+  if (p === 'laize') calcLaize();
+}
+
+// ═══════════════════════════════════════════════
+// NOTIFICATION
+// ═══════════════════════════════════════════════
+function notify(msg, type='green') {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.className = 'notif notif-' + type + ' show';
+  setTimeout(() => n.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ═══════════════════════════════════════════════
+// FORMAT
+// ═══════════════════════════════════════════════
+function fmt(n) { if (!isFinite(n)||isNaN(n)) return '—'; return Math.round(n).toLocaleString('fr-FR') + ' FCFA'; }
+function fmtF(n) { if (!isFinite(n)||isNaN(n)) return '—'; return Math.round(n).toLocaleString('fr-FR') + ' F'; }
+function v(id) { return parseFloat(document.getElementById(id)?.value) || 0; }
+function s(id) { return document.getElementById(id)?.value || ''; }
+
+// ═══════════════════════════════════════════════
+// COMPLEXAGE UI
+// ═══════════════════════════════════════════════
+const COUCHE_COLORS = ['#3b82f6','#a855f7','#f59e0b','#22c55e'];
+const COUCHE_NAMES = ['Couche 1','Couche 2','Couche 3','Couche 4'];
+const TYPES = [
+  'PE','PP','BOPP','CAST','CAST METALISÉ',
+  'PET','PVC','ALU','PET METALISÉ','BOPP METALISÉ','Shrink Film'
+];
+
+function buildCouchesUI() {
+  const nb = parseInt(s('f-nb-couches')) || 1;
+  const defaults = [{type:'BOPP',ep:30,prix:1200},{type:'PET',ep:20,prix:1500},{type:'PE',ep:15,prix:1100},{type:'Papier',ep:80,prix:800}];
+  let html = '';
+  for (let i = 1; i <= 4; i++) {
+    const d = defaults[i-1];
+    const display = i <= nb ? '' : 'display:none';
+    const optionsHtml = TYPES.map(t => '<option ' + (t===d.type?'selected':'') + '>' + t + '</option>').join('');
+    html += '<div class="couche-block" id="couche-block-' + i + '" style="' + display + '">';
+    html += '<div class="couche-label" style="color:' + COUCHE_COLORS[i-1] + '">' + COUCHE_NAMES[i-1] + '</div>';
+
+    // Matière, épaisseur, prix
+    html += '<div class="form-grid">';
+    html += '<div class="field"><label>Type de matière</label><select id="fc-type-' + i + '" onchange="calcDevis()">' + optionsHtml + '</select></div>';
+    html += '<div class="field"><label>Épaisseur (µm)</label><input type="number" id="fc-ep-' + i + '" value="' + d.ep + '" min="1" oninput="calcDevis()"></div>';
+    html += '<div class="field"><label>Prix matière (F/kg)</label><input type="number" id="fc-prix-' + i + '" value="' + d.prix + '" min="0" oninput="calcDevis()"></div>';
+    html += '</div>';
+
+    // Laize
+    html += '<div style="margin-top:14px;padding-top:14px;border-top:2px dashed #93b8e0">';
+    html += '<div style="font-size:12px;font-weight:800;color:#1d6fcf;text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px">📏 Laize</div>';
+    html += '<div class="form-grid">';
+    html += '<div class="field"><label>Laize client (mm)</label><input type="number" id="fc-laize-client-' + i + '" value="790" min="1" oninput="updateLaize(' + i + ')"></div>';
+    html += '<div class="field"><label>Laize disponible (mm)</label><input type="number" id="fc-laize-stock-' + i + '" value="820" min="1" oninput="updateLaize(' + i + ')"></div>';
+    html += '</div>';
+    html += '<div class="field" style="margin-top:10px"><label>Déchet laize</label>';
+    html += '<div id="fc-laize-info-' + i + '" style="background:#fef9c3;border:3px solid #f59e0b;border-radius:10px;min-height:54px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#92400e;text-align:center;padding:10px">';
+    html += '30 mm de déchet (3.7%)';
+    html += '</div></div>';
+    html += '</div>';
+
+    html += '</div>'; // end couche-block
+  }
+  document.getElementById('couches-container').innerHTML = html;
+  for(let j=1;j<=nb;j++) updateLaize(j);
+}
+
+function toggleCouches() {
+  const nb = parseInt(s('f-nb-couches')) || 1;
+  for (let i = 1; i <= 4; i++) {
+    const b = document.getElementById('couche-block-' + i);
+    if (b) b.style.display = i <= nb ? '' : 'none';
+  }
+  calcDevis();
+}
+
+const COULEUR_DEFAULTS = ['Blanc','Cyan','Jaune','Magenta','Noir','Pantone 1','Pantone 2','Vernis'];
+const COULEUR_PRIX_DEFAUT = [3500, 4279, 5213, 5069, 4407, 4367, 5500, 3500];
+const COULEUR_COLORS_HEX = ['#94a3b8','#06b6d4','#eab308','#ec4899','#1e293b','#a855f7','#f97316','#22c55e'];
+
+function updateNbCouleurs() {
+  buildCouleursUI();
+  calcCouleursEncre();
+}
+
+function buildCouleursUI() {
+  const container = document.getElementById('couleurs-container');
+  if (!container) return;
+  const nb = parseInt(document.getElementById('f-nb-couleurs-sel')?.value) || 4;
+  // Sync with f-couleurs field
+  const coulEl = document.getElementById('f-couleurs');
+  if (coulEl) coulEl.value = nb;
+  let html = '';
+  for (let i = 1; i <= nb; i++) {
+    const col = COULEUR_COLORS_HEX[i-1];
+    html += '<div style="background:#f8faff;border:2px solid ' + col + '60;border-radius:12px;padding:16px;margin-bottom:14px">';
+    html += '<div style="font-size:13px;font-weight:800;color:' + col + ';text-transform:uppercase;margin-bottom:14px;letter-spacing:.05em">● ' + COULEUR_DEFAULTS[i-1] + '</div>';
+
+    // Ligne 1: Nom couleur (pleine largeur)
+    html += '<div class="field" style="margin-bottom:14px"><label>Nom de la couleur</label>';
+    html += '<input type="text" id="fc-coul-nom-' + i + '" value="' + COULEUR_DEFAULTS[i-1] + '" oninput="calcCouleursEncre()" style="border-color:' + col + '80"></div>';
+
+    // Ligne 2: % couverture + Prix côte à côte
+    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px">';
+    html += '<div class="field" style="margin-bottom:0"><label>Couverture (%)</label>';
+    html += '<input type="number" id="fc-coul-pct-' + i + '" value="0" min="0" max="100" oninput="calcCouleursEncre()"></div>';
+    html += '<div class="field" style="margin-bottom:0"><label>Prix (F/kg)</label>';
+    html += '<input type="number" id="fc-coul-prix-' + i + '" value="' + COULEUR_PRIX_DEFAUT[i-1] + '" min="0" oninput="calcCouleursEncre()"></div>';
+    html += '</div>';
+
+    // Résultats
+    html += '<div style="background:#fff;border-radius:8px;padding:10px 14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">';
+    html += '<div><div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:2px">g/m² (avec solv.)</div><div id="fc-coul-gm2-' + i + '" style="font-size:15px;font-weight:800;color:' + col + '">0.00</div></div>';
+    html += '<div><div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:2px">Quantité kg</div><div id="fc-coul-kg-' + i + '" style="font-size:15px;font-weight:800;color:#1d6fcf">0.00</div></div>';
+    html += '<div><div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;margin-bottom:2px">Coût FCFA</div><div id="fc-coul-cout-' + i + '" style="font-size:15px;font-weight:800;color:#16a34a">0</div></div>';
+    html += '</div>';
+    html += '</div>';
+  }
+  container.innerHTML = html;
+}
+
+function calcCouleursEncre() {
+  // Formule SOCIPACK : MP (g/m²) = % × 3g/m²  |  Solvants additifs = MP × 0.3
+  // Surface estimée depuis les paramètres actuels
+  const largeur_mm = parseFloat(document.getElementById('f-largeur')?.value) || 300;
+  const nb_c = parseInt(document.getElementById('f-nb-couches')?.value) || 1;
+  const DENS = {'PE':950,'PP':900,'BOPP':910,'CAST':900,'CAST METALISÉ':950,'PET':1380,'PVC':1380,'ALU':2700,'PET METALISÉ':1420,'BOPP METALISÉ':950,'Shrink Film':920};
+  let poids_m2_est = 0;
+  for (let i = 1; i <= nb_c; i++) {
+    const t = document.getElementById('fc-type-'+i)?.value || 'BOPP';
+    const e = parseFloat(document.getElementById('fc-ep-'+i)?.value) || 30;
+    poids_m2_est += (DENS[t]||910) * e * 1e-6;
+  }
+  if (poids_m2_est === 0) poids_m2_est = 910 * 30 * 1e-6;
+  const qte_kg   = parseFloat(document.getElementById('f-qte')?.value) || 0;
+  const largeur_m = largeur_mm / 1000;
+  const surf_m2   = qte_kg > 0 ? (qte_kg / poids_m2_est) : 0; // m²
+
+  let totalPct = 0, totalGm2 = 0, totalKg = 0, totalCout = 0;
+  for (let i = 1; i <= 8; i++) {
+    const pct   = parseFloat(document.getElementById('fc-coul-pct-'+i)?.value) || 0;
+    const prix  = parseFloat(document.getElementById('fc-coul-prix-'+i)?.value) || 0;
+    const mp_gm2 = pct * 3 / 100;                // g/m² matière pure
+    const add_gm2 = mp_gm2 * 0.3;                // solvants additifs
+    const tot_gm2 = mp_gm2 + add_gm2;            // total avec solvants
+    const kg_coul  = surf_m2 * tot_gm2 / 1000;   // kg pour cette couleur
+    const cout_coul = kg_coul * prix;
+
+    totalPct  += pct;
+    totalGm2  += mp_gm2;
+    totalKg   += kg_coul;
+    totalCout += cout_coul;
+
+    const gEl = document.getElementById('fc-coul-gm2-'+i);
+    const kEl = document.getElementById('fc-coul-kg-'+i);
+    const cEl = document.getElementById('fc-coul-cout-'+i);
+    if (gEl) gEl.textContent = tot_gm2.toFixed(2);
+    if (kEl) kEl.textContent = kg_coul.toFixed(2);
+    if (cEl) cEl.textContent = Math.round(cout_coul).toLocaleString('fr-FR');
+  }
+
+  const pctEl = document.getElementById('f-total-pct-encre');
+  const gm2El = document.getElementById('f-total-gm2-encre');
+  const kgEl  = document.getElementById('f-total-kg-encre');
+  if (pctEl) { pctEl.textContent = totalPct.toFixed(0) + '%'; pctEl.style.color = totalPct > 100 ? '#dc2626' : '#1d6fcf'; }
+  if (gm2El) gm2El.textContent = (totalGm2 * 1.3).toFixed(2) + ' g/m²';
+  if (kgEl)  kgEl.textContent  = totalKg.toFixed(2) + ' kg';
+  calcDevis();
+}
+
+// ═══════════════════════════════════════════════
+// CALCUL DEVIS
+// ═══════════════════════════════════════════════
+function updateLaize(i) {
+  const client = parseFloat(document.getElementById('fc-laize-client-'+i)?.value) || 0;
+  const stock  = parseFloat(document.getElementById('fc-laize-stock-'+i)?.value) || 0;
+  const info   = document.getElementById('fc-laize-info-'+i);
+  if (!info) return;
+  if (client <= 0 || stock <= 0) {
+    info.style.borderColor = '#93b8e0';
+    info.style.color = '#94a3b8';
+    info.textContent = '—';
+    updateDechetTotal();
+    return;
+  }
+  const dechet = stock - client;
+  if (dechet < 0) {
+    info.style.borderColor = '#dc2626';
+    info.style.background = '#fee2e2';
+    info.style.color = '#dc2626';
+    info.innerHTML = '⚠️ Impossible ! Stock ' + stock + 'mm < Client ' + client + 'mm';
+  } else if (dechet === 0) {
+    info.style.borderColor = '#16a34a';
+    info.style.background = '#dcfce7';
+    info.style.color = '#16a34a';
+    info.innerHTML = '✅ 0 mm — Parfait !';
+  } else {
+    const pct = ((dechet / stock) * 100).toFixed(1);
+    info.style.borderColor = '#f59e0b';
+    info.style.background = '#fef9c3';
+    info.style.color = '#92400e';
+    info.innerHTML = dechet + ' mm (' + pct + '%)';
+  }
+  updateDechetTotal();
+  calcDevis();
+}
+
+function updateDechetTotal() {
+  // Calcule le déchet laize moyen sur toutes les couches actives
+  const nb = parseInt(document.getElementById('f-nb-couches')?.value) || 1;
+  let totalPct = 0; let count = 0;
+  for (let i = 1; i <= nb; i++) {
+    const client = parseFloat(document.getElementById('fc-laize-client-'+i)?.value) || 0;
+    const stock  = parseFloat(document.getElementById('fc-laize-stock-'+i)?.value) || 0;
+    if (client > 0 && stock > 0 && stock >= client) {
+      totalPct += (stock - client) / stock * 100;
+      count++;
+    }
+  }
+  const dechetPct = count > 0 ? totalPct / count : 0;
+  const pertePct  = parseFloat(document.getElementById('f-perte')?.value) || 0;
+  const totalPerte = pertePct + dechetPct;
+
+  // Afficher déchet laize
+  const dEl = document.getElementById('f-dechet-laize-display');
+  if (dEl) {
+    dEl.textContent = dechetPct.toFixed(1) + '%';
+    if (dechetPct === 0) {
+      dEl.style.borderColor = '#16a34a';
+      dEl.style.background  = '#dcfce7';
+      dEl.style.color       = '#16a34a';
+    } else {
+      dEl.style.borderColor = '#f59e0b';
+      dEl.style.background  = '#fef9c3';
+      dEl.style.color       = '#92400e';
+    }
+  }
+
+  // Afficher perte totale
+  const tEl = document.getElementById('f-perte-total-display');
+  if (tEl) {
+    tEl.textContent = totalPerte.toFixed(1) + '%';
+    if (totalPerte < 5) {
+      tEl.style.borderColor = '#16a34a';
+      tEl.style.background  = '#dcfce7';
+      tEl.style.color       = '#16a34a';
+    } else if (totalPerte < 10) {
+      tEl.style.borderColor = '#f59e0b';
+      tEl.style.background  = '#fef9c3';
+      tEl.style.color       = '#92400e';
+    } else {
+      tEl.style.borderColor = '#dc2626';
+      tEl.style.background  = '#fee2e2';
+      tEl.style.color       = '#dc2626';
+    }
+  }
+}
+
+function updateMarge(val) {
+  document.getElementById('r-marge-label').textContent = val + '%';
+  calcDevis();
+}
+
+function calcDevis() {
+  try {
+  const largeur_mm  = v('f-largeur');           // mm
+  const largeur_m   = largeur_mm / 1000;
+  const quantite_kg = v('f-qte');               // kg commandés
+  const nb_poses    = v('f-poses') || 1;
+  const nb_pistes   = v('f-pistes') || 1;
+  const longueur_dev_cm = v('f-rep') / 10;      // rep en mm → cm
+  const vitesse     = v('f-vitesse');            // m/min
+  const cout_h      = v('f-cout-h');             // F/h impression
+  const cout_sleeter_h = 25000;                  // F/h sleeter fixe
+  const prix_solvant = v('f-prix-solvant');
+  const nb_cyl      = v('f-nb-cyl');
+  const cout_cyl    = v('f-cout-cyl');
+  const divers      = v('f-divers');
+  const marge       = parseFloat(document.getElementById('f-marge').value) / 100;
+  const nb_couches  = parseInt(s('f-nb-couches')) || 1;
+  const nb_couleurs_sel = parseInt(document.getElementById('f-nb-couleurs-sel')?.value) || 4;
+
+  // ── DENSITÉS MATIÈRES ─────────────────────────────────────────────────────
+  const DENSITE = {
+    'PE':950,'PP':900,'BOPP':910,'CAST':900,'CAST METALISÉ':950,
+    'PET':1380,'PVC':1380,'ALU':2400,'PET METALISÉ':1420,'BOPP METALISÉ':950,
+    'Shrink Film':920
+  };
+
+  // ── POIDS M² DE CHAQUE COUCHE ─────────────────────────────────────────────
+  let poids_m2_total = 0;
+  let cout_support = 0;
+  for (let i = 1; i <= nb_couches; i++) {
+    const typeEl  = document.getElementById('fc-type-'+i);
+    const epEl    = document.getElementById('fc-ep-'+i);
+    if (!typeEl || !epEl) continue;
+    const dens = DENSITE[typeEl.value] || 1000;
+    const ep   = parseFloat(epEl.value) || 30;
+    poids_m2_total += dens * ep * 1e-6; // kg/m²
+  }
+  if (poids_m2_total === 0) poids_m2_total = 910 * 30 * 1e-6;
+
+  // ── LAIZE IDÉALE = nb_pistes × largeur_piste ──────────────────────────────
+  // Laize client de la couche 1 (représente la laize des pièces)
+  const laize_client_1 = parseFloat(document.getElementById('fc-laize-client-1')?.value) || 820;
+  const laize_stock_1  = parseFloat(document.getElementById('fc-laize-stock-1')?.value)  || 820;
+  // Laize idéale = nb_pistes × largeur_piste (cm en mm)
+  const laize_ideale_m = nb_pistes * (laize_client_1 / 1000);  // m
+  const laize_dispo_m  = laize_stock_1 / 1000;                  // m
+
+  // ── METRES LINÉAIRES ──────────────────────────────────────────────────────
+  // kg/m_linéaire = laize_ideale × poids_m2_total
+  const poids_m_lin = laize_ideale_m * poids_m2_total;          // kg/m
+  // Si laize idéale = 0, utiliser largeur machine par défaut
+  const laize_eff   = laize_ideale_m > 0 ? laize_ideale_m : (largeur_mm / 1000);
+  const poids_m_lin_eff = laize_eff * poids_m2_total;
+  const mL_utiles   = poids_m_lin_eff > 0 ? quantite_kg / poids_m_lin_eff : 0;
+
+  // Ratio laize (on consomme laize_dispo mais on utilise laize_ideale)
+  const ratio_laize = laize_dispo_m > 0 && laize_ideale_m > 0 ? laize_dispo_m / laize_ideale_m : 1;
+  const mL_bruts    = mL_utiles * ratio_laize;
+
+  // Déchet process saisi
+  const taux_perte_process = v('f-perte') / 100;
+
+  // Déchet laize calculé depuis les champs laize
+  let dechet_laize_pct = 0; let cnt_l = 0;
+  for (let i = 1; i <= nb_couches; i++) {
+    const cl = parseFloat(document.getElementById('fc-laize-client-'+i)?.value) || 0;
+    const st = parseFloat(document.getElementById('fc-laize-stock-'+i)?.value)  || 0;
+    if (cl > 0 && st > 0 && st >= cl) { dechet_laize_pct += (st - cl) / st * 100; cnt_l++; }
+  }
+  const dechet_laize_rate = cnt_l > 0 ? (dechet_laize_pct / cnt_l) / 100 : 0;
+
+  // Calage en mL selon nb couleurs (tableau SOCIPACK)
+  const calage_mL = nb_couleurs_sel >= 6 ? 3 : nb_couleurs_sel >= 4 ? 2 : nb_couleurs_sel >= 2 ? 1.5 : 1;
+
+  // mL avec déchet 2% + calage (pour calcul poids support)
+  const mL_avec_dec = mL_bruts * (1 + taux_perte_process) + calage_mL;
+  const surf_nette  = mL_utiles * laize_ideale_m;       // m² utiles (produit fini)
+  const surf_brute  = mL_avec_dec * laize_dispo_m;      // m² consommés
+
+  // ── COÛT SUPPORT ──────────────────────────────────────────────────────────
+  for (let i = 1; i <= nb_couches; i++) {
+    const typeEl  = document.getElementById('fc-type-'+i);
+    const epEl    = document.getElementById('fc-ep-'+i);
+    const laizeEl = document.getElementById('fc-laize-stock-'+i);
+    if (!typeEl || !epEl) continue;
+    const dens       = DENSITE[typeEl.value] || 1000;
+    const ep         = parseFloat(epEl.value) || 30;
+    const laize_c    = laizeEl ? parseFloat(laizeEl.value) / 1000 : laize_dispo_m;
+    const poids_c_m2 = dens * ep * 1e-6;                 // kg/m²
+    const poids_c_kg = mL_avec_dec * laize_c * poids_c_m2;
+    cout_support    += poids_c_kg * v('fc-prix-'+i);
+  }
+
+  // ── ENCRES (formule SOCIPACK) ───────────────────────────────────────────────
+  // Surface encre = mL_bruts × (1 + taux_perte_process) × laize_dispo (sans calage)
+  // Surface encre - si mL_bruts=0 (pas de quantité), utiliser estimation directe
+  let surf_encre = mL_bruts * (1 + taux_perte_process) * laize_dispo_m;
+  if (surf_encre === 0 && quantite_kg > 0) {
+    // Estimation de secours: quantite_kg / poids_m2_total
+    surf_encre = poids_m2_total > 0 ? quantite_kg / poids_m2_total : 0;
+  }
+  let cout_encre   = 0;
+  let total_solvant_kg = 0;
+  for (let i = 1; i <= nb_couleurs_sel; i++) {
+    const pct  = parseFloat(document.getElementById('fc-coul-pct-'+i)?.value)  || 0;
+    const prix = parseFloat(document.getElementById('fc-coul-prix-'+i)?.value) || 0;
+    const mp_kg = pct * surf_encre * 3 / 100 / 1000;    // kg MP
+    const add_kg = mp_kg * 0.3;                           // solvant additif 30%
+    cout_encre      += mp_kg * prix;                      // coût = MP seule × prix
+    total_solvant_kg += add_kg;
+  }
+  const cout_solvant = total_solvant_kg * prix_solvant;
+
+  // ── TEMPS & COÛT IMPRESSION ────────────────────────────────────────────────
+  const temps_calage_h  = 5;                              // 5h fixe
+  const temps_prod_min  = mL_avec_dec / vitesse;          // minutes
+  const temps_total_h   = temps_calage_h + temps_prod_min / 60;
+  const cout_machine    = temps_total_h * cout_h;
+
+  // ── SLEETER / DECOUPE ──────────────────────────────────────────────────────
+  const vitesse_sleeter = 100;                            // m/min fixe
+  const temps_sleeter_h = (mL_avec_dec / vitesse_sleeter) / 60;
+  const cout_sleeter    = temps_sleeter_h * cout_sleeter_h;
+
+  // ── CLICHÉS ────────────────────────────────────────────────────────────────
+  const cout_cyls = nb_cyl * cout_cyl;
+
+  // ── TOTAL ──────────────────────────────────────────────────────────────────
+  const cout_total  = cout_support + cout_encre + cout_solvant + cout_machine + cout_sleeter + cout_cyls + divers;
+  const prix_vente  = cout_total * (1 + marge);
+
+  // ── PRIX AU KG ─────────────────────────────────────────────────────────────
+  const prix_kg    = quantite_kg > 0 ? prix_vente / quantite_kg : 0;
+  const qte_kg     = quantite_kg;
+  const t_prod_h   = temps_prod_min / 60;
+  const cout_mo    = 0;
+  const cout_cyls_alias = cout_cyls;
+  const poids_total_kg = quantite_kg;
+
+  // ── AFFICHAGE ──────────────────────────────────────────────────────────────
+  const rpEl = document.getElementById('r-prix'); if(rpEl) rpEl.textContent = fmt(prix_vente);
+
+  const complexe_str = nb_couches > 1 ? 'Complexe ' + nb_couches + ' couches' : (s('fc-type-1')||'—');
+  const qmEl = document.getElementById('quote_meta'); if(qmEl) qmEl.innerHTML =
+    '<div class="meta-item"><span class="meta-key">Client</span><span class="meta-val">' + (s('f-client')||'—') + '</span></div>' +
+    '<div class="meta-item"><span class="meta-key">Réf.</span><span class="meta-val">' + (s('f-ref')||'—') + '</span></div>' +
+    '<div class="meta-item"><span class="meta-key">Date</span><span class="meta-val">' + (s('f-date')||'—') + '</span></div>' +
+    '<div class="meta-item"><span class="meta-key">Support</span><span class="meta-val">' + complexe_str + '</span></div>';
+
+  // BREAKDOWN
+  const COUCHE_COLORS = ['#3b82f6','#a855f7','#f59e0b','#22c55e'];
+  let lines = [];
+  if (nb_couches === 1) {
+    lines.push({ label: 'Support ' + (s('fc-type-1')||''), color: '#3b82f6', val: cout_support });
+  } else {
+    for (let i = 1; i <= nb_couches; i++) {
+      const typeEl  = document.getElementById('fc-type-'+i);
+      const epEl    = document.getElementById('fc-ep-'+i);
+      const laizeEl = document.getElementById('fc-laize-stock-'+i);
+      if (!typeEl) continue;
+      const dens = DENSITE[typeEl.value]||1000;
+      const ep   = parseFloat(epEl?.value)||30;
+      const laize_c = laizeEl ? parseFloat(laizeEl.value)/1000 : laize_dispo_m;
+      const p_c = mL_avec_dec * laize_c * (dens * ep * 1e-6) * v('fc-prix-'+i);
+      lines.push({ label: 'Couche ' + i + ' (' + (typeEl.value||'') + ')', color: COUCHE_COLORS[i-1]||'#64748b', val: p_c });
+    }
+  }
+  lines = lines.concat([
+    { label: 'Encres',   color: '#ec4899', val: cout_encre },
+    { label: 'Solvant',  color: '#06b6d4', val: cout_solvant },
+    { label: 'Impression',color:'#f59e0b', val: cout_machine },
+    { label: 'Découpe',  color: '#a855f7', val: cout_sleeter },
+    { label: 'Clichés',  color: '#64748b', val: cout_cyls },
+    { label: 'Divers',   color: '#475569', val: divers },
+  ]);
+
+  let html = '';
+  lines.filter(l => l.val > 0).forEach(l => {
+    html += '<div class="cost-line"><span class="cost-lbl"><span class="dot" style="background:' + l.color + '"></span>' + l.label + '</span><span class="cost-val" style="color:' + l.color + '">' + fmt(l.val) + '</span></div>';
+  });
+  html += '<div class="divider-line"></div><div class="total-row"><span class="total-lbl">Coût total</span><span class="total-val">' + fmt(cout_total) + '</span></div>';
+  const rbEl = document.getElementById('r-breakdown'); if(rbEl) rbEl.innerHTML = html;
+
+  // INFOS PRODUCTION
+  const dechet_color = (dechet_laize_rate > 0 || cout_support * dechet_laize_rate > 0) ? '#dc2626' : '#16a34a';
+  const poids_dechet_laize_kg = quantite_kg * dechet_laize_rate;
+  const prix_mat_moyen = cout_support > 0 && quantite_kg > 0 ? cout_support / quantite_kg : 0;
+  const cout_dechet_laize = poids_dechet_laize_kg * prix_mat_moyen;
+
+  const upEl = document.getElementById('r-unit-prices'); if(upEl) upEl.innerHTML =
+    '<div class="up-item"><div class="up-label">Prix / kg</div><div class="up-val">' + fmtF(prix_kg) + '</div></div>' +
+    '<div class="up-item"><div class="up-label">Quantité (kg)</div><div class="up-val">' + qte_kg.toLocaleString('fr-FR') + ' kg</div></div>' +
+    '<div class="up-item"><div class="up-label">Marge</div><div class="up-val">' + fmt(prix_vente - cout_total) + '</div></div>' +
+    '<div class="up-item" style="background:#fee2e2;border:2px solid #fca5a5;grid-column:span 2">' +
+    '<div class="up-label" style="color:#dc2626;font-weight:800">🗑 Coût déchets laize</div>' +
+    '<div style="font-family:Arial;font-size:16px;font-weight:800;color:' + dechet_color + ';margin-top:2px">' + fmt(cout_dechet_laize) + '</div>' +
+    '<div style="font-size:10px;color:#b91c1c;margin-top:2px">' + poids_dechet_laize_kg.toFixed(1) + ' kg perdus · ' + (dechet_laize_rate*100).toFixed(1) + '% perte laize</div>' +
+    '</div>';
+
+  // Infos prod
+  const piEl = document.getElementById('prod_info'); if(piEl) piEl.innerHTML =
+    '<div class="meta-item"><span class="meta-key">mL totaux</span><span class="meta-val">' + Math.round(mL_avec_dec).toLocaleString('fr-FR') + ' m</span></div>' +
+    '<div class="meta-item"><span class="meta-key">Tps impression</span><span class="meta-val">' + temps_total_h.toFixed(1) + ' h</span></div>' +
+    '<div class="meta-item"><span class="meta-key">Surface</span><span class="meta-val">' + Math.round(surf_nette).toLocaleString('fr-FR') + ' m²</span></div>' +
+    '<div class="meta-item"><span class="meta-key">Laize dispo</span><span class="meta-val">' + (laize_stock_1) + ' mm</span></div>' +
+    '<div class="meta-item"><span class="meta-key">Calage</span><span class="meta-val">' + calage_mL.toFixed(1) + ' m</span></div>' +
+    '<div class="meta-item"><span class="meta-key">Nb couches</span><span class="meta-val">' + nb_couches + '</span></div>';
+
+  return { cout_support, cout_encre, cout_solvant, cout_machine, cout_sleeter, cout_cyls, divers, cout_total, prix_vente,
+           surf_nette, surf_brute, temps_total_h, t_prod_h, marge, nb_couches, poids_total_kg, prix_kg, qte_kg,
+           mL_utiles, mL_avec_dec, laize_dispo_m, laize_ideale_m };
+  } catch(e) {
+    console.error('calcDevis error:', e.message, e.stack);
+    return { cout_support:0, cout_encre:0, cout_solvant:0, cout_machine:0, cout_sleeter:0, cout_cyls:0, divers:0, cout_total:0, prix_vente:0, surf_nette:0, surf_brute:0, temps_total_h:0, t_prod_h:0, marge:0.25, nb_couches:1, poids_total_kg:0, prix_kg:0, qte_kg:0, mL_utiles:0, mL_avec_dec:0, laize_dispo_m:0, laize_ideale_m:0 };
+  }
+}
+
+// ═══════════════════════════════════════════════
+// OPEN NEW DEVIS
+// ═══════════════════════════════════════════════
+function openNewDevis() {
+  try {
+  editingDevisId = null;
+  document.getElementById('modal-devis-title').textContent = 'Nouveau devis';
+  document.getElementById('save-devis-btn').textContent = '💾 Enregistrer';
+  // Reset form
+  ['f-client','f-ref','f-desc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  ['f-largeur','f-rep','f-couleurs','f-poses','f-pistes','f-qte','f-perte','f-prix-encre','f-prix-solvant','f-conso-solvant','f-vitesse','f-reglage','f-cout-h','f-nb-cyl','f-cout-cyl','f-amort','f-divers'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = el.defaultValue;
+  });
+  document.getElementById('f-nb-couches').value = '1'; // laize reset via buildCouchesUI
+  const selCoul = document.getElementById('f-nb-couleurs-sel'); if(selCoul) selCoul.value = '4';
+  document.getElementById('f-marge').value = 25;
+  document.getElementById('r-marge-label').textContent = '25%';
+  buildCouchesUI();
+  buildCouleursUI();
+  calcDevis();
+  openModal('devis-modal');
+  } catch(e) { console.error('openNewDevis error:', e.message, e.stack); alert('Erreur: ' + e.message); }
+}
+
+// ═══════════════════════════════════════════════
+// SAVE DEVIS
+// ═══════════════════════════════════════════════
+function saveDevis() {
+  const client = s('f-client');
+  const desc   = s('f-desc');
+  if (!client || !desc) { notify('Renseignez le client et la description.','red'); return; }
+
+  const calc = calcDevis();
+  const nb_couches = parseInt(s('f-nb-couches')) || 1;
+  const couches = [];
+  for (let i = 1; i <= nb_couches; i++) {
+    const lc = v('fc-laize-client-'+i) || 0;
+    const ls = v('fc-laize-stock-'+i) || 0;
+    couches.push({ type: s('fc-type-'+i), ep: v('fc-ep-'+i), prix: v('fc-prix-'+i), laize: ls, laize_client: lc, laize_stock: ls, dechet: Math.max(0, ls - lc) });
+  }
+
+  const devis = {
+    id: editingDevisId || ('D' + Date.now()),
+    ref: s('f-ref') || ('DEV-' + String(DB.nextRef++).padStart(3,'0')),
+    client, desc,
+    date: s('f-date') || new Date().toISOString().split('T')[0],
+    createdBy: currentUser.id,
+    createdByName: currentUser.name,
+    status: 'pending',
+    // Params
+    largeur: v('f-largeur'), rep: v('f-rep'), couleurs: v('f-couleurs'), poses: v('f-poses'), pistes: v('f-pistes'),
+    qte: v('f-qte'), perte: v('f-perte'),
+    couches,
+    prix_encre: v('f-prix-encre'),
+    couleurs_encre: Array.from({length:8}, (_,i) => ({
+      nom:  document.getElementById('fc-coul-nom-'+(i+1))?.value || '',
+      pct:  parseFloat(document.getElementById('fc-coul-pct-'+(i+1))?.value) || 0,
+      prix: parseFloat(document.getElementById('fc-coul-prix-'+(i+1))?.value) || 0,
+      gm2:  ((parseFloat(document.getElementById('fc-coul-pct-'+(i+1))?.value)||0)/100*3)
+    })),
+    prix_solvant: v('f-prix-solvant'), conso_solvant: v('f-conso-solvant'),
+    vitesse: v('f-vitesse'), reglage: v('f-reglage'), cout_h: v('f-cout-h'),
+    nb_cyl: v('f-nb-cyl'), cout_cyl: v('f-cout-cyl'), amort: v('f-amort'),
+    divers: v('f-divers'), marge: parseFloat(document.getElementById('f-marge').value),
+    // Results
+    cout_support: calc.cout_support,
+    cout_encre: calc.cout_encre,
+    cout_solvant: calc.cout_solvant,
+    cout_machine: calc.cout_machine,
+    cout_sleeter: calc.cout_sleeter,
+    cout_cyls: calc.cout_cyls,
+    divers: calc.divers,
+    cout_total: calc.cout_total,
+    prix_vente: calc.prix_vente,
+    surf_nette: calc.surf_nette,
+    surf_brute: calc.surf_brute,
+    t_total_h: calc.temps_total_h,
+    t_prod_h: calc.t_prod_h,
+    marge: calc.marge * 100,
+    nb_couches: calc.nb_couches,
+    poids_total_kg: calc.poids_total_kg,
+    prix_kg: calc.prix_kg,
+    qte_kg: calc.qte_kg,
+    mL_avec_dec: calc.mL_avec_dec,
+  };
+
+  if (editingDevisId) {
+    const idx = DB.devis.findIndex(d => d.id === editingDevisId);
+    if (idx >= 0) { devis.status = DB.devis[idx].status; DB.devis[idx] = devis; }
+  } else {
+    DB.devis.unshift(devis);
+  }
+  saveData();
+  closeModal('devis-modal');
+  notify('Devis enregistré. En attente de validation admin.', 'blue');
+  renderDash();
+  renderDevisList();
+}
+
+// ═══════════════════════════════════════════════
+// VIEW DEVIS
+// ═══════════════════════════════════════════════
+function viewDevis(id) {
+  const d = DB.devis.find(x => x.id === id);
+  if (!d) return;
+  document.getElementById('view-modal-title').textContent = `Devis ${d.ref}`;
+
+  const isAdmin = currentUser.role === 'admin';
+  const statusBadge = {
+    pending: '<span class="badge badge-pending">⏳ En attente</span>',
+    approved: '<span class="badge badge-approved">✅ Approuvé</span>',
+    rejected: '<span class="badge badge-rejected">❌ Rejeté</span>'
+  }[d.status] || '';
+
+  const couchesHTML = d.couches.map((c,i) =>
+    `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px">
+      <span style="color:${COUCHE_COLORS[i]};font-weight:600">Couche ${i+1} — ${c.type} ${c.ep}µm | Client: ${c.laize_client||'—'}mm → Stock: ${c.laize_stock||'—'}mm${c.dechet>0?' (+'+c.dechet+'mm déchet)':''}</span>
+      <span class="mono">${c.prix.toLocaleString('fr-FR')} F/kg</span>
+    </div>`
+  ).join('');
+
+  document.getElementById('view-modal-body').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <div>
+        <div style="font-size:20px;font-weight:700">${d.desc}</div>
+        <div style="color:var(--muted);font-size:13px;margin-top:2px">Client : ${d.client} · ${d.date} · Par ${d.createdByName}</div>
+      </div>
+      ${statusBadge}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+      <div style="background:var(--surface2);border-radius:var(--r);padding:16px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:12px;font-weight:600">Paramètres</div>
+        ${[['Largeur',d.largeur+' mm'],['Répétition',d.rep+' mm'],['Couleurs',d.couleurs],['Nb. poses',(d.poses||1)],['Nb. pistes',(d.pistes||1)],['Quantité',d.qte.toLocaleString('fr-FR')+' kg'],['Perte',d.perte+'%'],['Vitesse',d.vitesse+' m/min']].map(([k,v])=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--border)"><span style="color:var(--muted)">${k}</span><span class="mono">${v}</span></div>`).join('')}
+      </div>
+      <div style="background:var(--surface2);border-radius:var(--r);padding:16px">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:12px;font-weight:600">Support & Complexage</div>
+        ${couchesHTML}
+      </div>
+    </div>
+    <div style="background:linear-gradient(135deg,#1a2540,#0f1d3a);border-radius:var(--r);padding:20px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;margin-bottom:16px">
+      <div><div style="font-size:10px;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Coût total</div><div class="mono" style="font-size:18px;font-weight:600">${fmt(d.cout_total)}</div></div>
+      <div><div style="font-size:10px;color:var(--green);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Prix vente (${d.marge}%)</div><div class="mono" style="font-size:18px;font-weight:600;color:var(--green)">${fmt(d.prix_vente)}</div></div>
+      <div><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Prix / kg</div><div class="mono" style="font-size:16px;font-weight:600">${fmtF(d.prix_kg||0)}</div></div>
+      <div><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">Quantité</div><div class="mono" style="font-size:16px;font-weight:600">${(d.qte||0).toLocaleString('fr-FR')} kg</div></div>
+    </div>
+  `;
+
+  let footerHTML = `<button class="btn btn-ghost" onclick="closeModal('view-modal')">Fermer</button>`;
+  if (isAdmin && d.status === 'pending') {
+    footerHTML += `<button class="btn btn-red btn-sm" onclick="setStatus('${d.id}','rejected')">❌ Rejeter</button>`;
+    footerHTML += `<button class="btn btn-green" onclick="setStatus('${d.id}','approved')">✅ Valider le devis</button>`;
+  }
+  if (d.status === 'approved') {
+    footerHTML += `<button class="btn btn-print-devis" onclick="printDevis('${d.id}')">🖨 Imprimer</button>`;
+  }
+  document.getElementById('view-modal-footer').innerHTML = footerHTML;
+  openModal('view-modal');
+}
+
+// ═══════════════════════════════════════════════
+// VALIDATE / REJECT
+// ═══════════════════════════════════════════════
+function setStatus(id, status) {
+  const d = DB.devis.find(x => x.id === id);
+  if (!d) return;
+  d.status = status;
+  saveData();
+  closeModal('view-modal');
+  notify(status === 'approved' ? '✅ Devis validé !' : '❌ Devis rejeté.', status === 'approved' ? 'green' : 'red');
+  renderDash(); renderDevisList(); renderAdmin();
+}
+
+// ═══════════════════════════════════════════════
+// PRINT DEVIS
+// ═══════════════════════════════════════════════
+function printDevis(id) {
+  const d = DB.devis.find(x => x.id === id);
+  if (!d || d.status !== 'approved') return;
+  const win = window.open('', '_blank');
+  const couchesRows = d.couches.map((c,i) => `<tr><td>Couche ${i+1}</td><td>${c.type}</td><td>${c.laize_client||'—'} mm</td><td>${c.laize_stock||'—'} mm</td><td style='color:${c.dechet>0?"#b45309":"#16a34a"}'>${c.dechet||0} mm</td><td>${c.ep} µm</td><td>${c.prix.toLocaleString('fr-FR')} F/kg</td></tr>`).join('');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Devis ${d.ref}</title>
+  <style>
+    body{font-family:Arial,sans-serif;font-size:13px;color:#111;padding:30px;max-width:800px;margin:0 auto}
+    h1{font-size:22px;margin-bottom:4px}
+    .sub{color:#666;font-size:12px;margin-bottom:24px}
+    table{width:100%;border-collapse:collapse;margin-bottom:20px}
+    th{background:#0f1117;color:#fff;padding:8px 12px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+    td{padding:8px 12px;border-bottom:1px solid #e5e7eb}
+    tr:last-child td{border-bottom:none}
+    .price-box{background:#0f1117;color:#fff;padding:20px 24px;border-radius:8px;margin-bottom:24px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px}
+    .price-item label{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:4px}
+    .price-item span{font-size:18px;font-weight:700;font-family:monospace}
+    .green{color:#22c55e}.blue{color:#3b82f6}
+    .badge{display:inline-block;background:#22c55e;color:#fff;font-size:11px;font-weight:600;padding:3px 12px;border-radius:20px;margin-left:12px}
+    @media print{button{display:none}}
+  </style></head><body>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+    <div><span style="background:#3b82f6;color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:3px;font-family:monospace;letter-spacing:.1em">COMEXI F2</span></div>
+    <div style="font-size:11px;color:#666">Imprimé le ${new Date().toLocaleDateString('fr-FR')}</div>
+  </div>
+  <h1>${d.desc} <span class="badge">✅ Approuvé</span></h1>
+  <div class="sub">Réf. ${d.ref} · Client : ${d.client} · Date : ${d.date} · Créé par : ${d.createdByName}</div>
+  <div class="price-box">
+    <div class="price-item"><label>Coût total</label><span class="blue">${fmt(d.cout_total)}</span></div>
+    <div class="price-item"><label>Prix vente (${d.marge}%)</label><span class="green">${fmt(d.prix_vente)}</span></div>
+    <div class="price-item"><label>Prix / kg</label><span>${fmtF(d.prix_kg||0)}</span></div>
+    <div class="price-item"><label>Quantité</label><span>${(d.qte||0).toLocaleString('fr-FR')} kg</span></div>
+  </div>
+  <table><thead><tr><th>Paramètre</th><th>Valeur</th><th>Paramètre</th><th>Valeur</th></tr></thead><tbody>
+    <tr><td>Largeur</td><td>${d.largeur} mm</td><td>Quantité</td><td>${d.qte.toLocaleString('fr-FR')} kg</td></tr>
+    <tr><td>Nb. poses</td><td>${d.poses||1}</td><td>Nb. pistes</td><td>${d.pistes||1}</td></tr>
+    <tr><td>Nb. couleurs</td><td>${d.couleurs}</td><td>Taux de perte</td><td>${d.perte}%</td></tr>
+    <tr><td>Vitesse machine</td><td>${d.vitesse} m/min</td><td>Tps production</td><td>${d.t_prod_h?.toFixed(2)} h</td></tr>
+    <tr><td>Nb. opérateurs</td><td>${d.nb_op}</td><td>Marge</td><td>${d.marge}%</td></tr>
+  </tbody></table>
+  <table><thead><tr><th>Couche</th><th>Type</th><th>Laize client</th><th>Laize stock</th><th>Déchet</th><th>Épaisseur</th><th>Prix (F/kg)</th></tr></thead><tbody>${couchesRows}</tbody></table>
+  <table><thead><tr><th>Poste de coût</th><th>Montant (FCFA)</th></tr></thead><tbody>
+    <tr><td>Support / Complexage</td><td>${fmt(d.cout_support)}</td></tr>
+    <tr><td>Encres</td><td>${fmt(d.cout_encre)}</td></tr>
+    <tr><td>Solvant</td><td>${fmt(d.cout_solvant)}</td></tr>
+    <tr><td>Machine</td><td>${fmt(d.cout_machine)}</td></tr>
+    <tr><td>Clichés</td><td>${fmt(d.cout_cyls)}</td></tr>
+    <tr><td>Divers</td><td>${fmt(d.divers)}</td></tr>
+    <tr style="font-weight:700;background:#f8fafc"><td>TOTAL</td><td>${fmt(d.cout_total)}</td></tr>
+  </tbody></table>
+  <div style="text-align:center;margin-top:32px"><button onclick="window.print()" style="background:#3b82f6;color:#fff;border:none;padding:10px 24px;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer">🖨 Imprimer</button></div>
+  </body></html>`);
+  win.document.close();
+}
+
+// ═══════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════
+function statusBadge(s) {
+  return {
+    pending:  '<span class="badge badge-pending">⏳ En attente</span>',
+    approved: '<span class="badge badge-approved">✅ Approuvé</span>',
+    rejected: '<span class="badge badge-rejected">❌ Rejeté</span>',
+  }[s] || '';
+}
+
+function devisRowHTML(d, showEmployee=false) {
+  const isAdmin = currentUser.role === 'admin';
+  let actions = `<button class="btn btn-ghost btn-sm" onclick="viewDevis('${d.id}')">👁 Voir</button>`;
+  if (d.status === 'approved') actions += ` <button class="btn btn-print-devis btn-sm" onclick="printDevis('${d.id}')">🖨</button>`;
+  if (isAdmin && d.status === 'pending') actions += ` <button class="btn btn-green btn-sm" onclick="setStatus('${d.id}','approved')">✅ Valider</button>`;
+  const col3 = showEmployee ? `<span style="font-size:12px;color:var(--muted)">${d.createdByName}</span>` : `<span class="devis-client">${d.client}</span>`;
+  return `<div class="devis-row">
+    <span class="devis-ref">${d.ref}</span>
+    <div><div class="devis-desc">${d.desc}</div><div class="devis-client">${d.client}</div></div>
+    ${col3}
+    <span class="devis-montant">${fmt(d.prix_vente)}</span>
+    <span>${statusBadge(d.status)}</span>
+    <div class="row-actions">${actions}</div>
+  </div>`;
+}
+
+function renderDash() {
+  const all = DB.devis;
+  const myDevis = currentUser.role === 'admin' ? all : all.filter(d => d.createdBy === currentUser.id);
+  document.getElementById('stat-total').textContent = myDevis.length;
+  document.getElementById('stat-pending').textContent = myDevis.filter(d=>d.status==='pending').length;
+  document.getElementById('stat-approved').textContent = myDevis.filter(d=>d.status==='approved').length;
+  const totalVal = myDevis.filter(d=>d.status==='approved').reduce((s,d)=>s+d.prix_vente,0);
+  document.getElementById('stat-value').textContent = Math.round(totalVal).toLocaleString('fr-FR') + ' F';
+  const recent = myDevis.slice(0,5);
+  const el = document.getElementById('dash-devis-list');
+  el.innerHTML = recent.length ? recent.map(d=>devisRowHTML(d)).join('') : '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">Aucun devis</div><div class="muted">Créez votre premier devis</div></div>';
+}
+
+function filterDevis(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDevisList();
+}
+
+function renderDevisList() {
+  const all = currentUser.role === 'admin' ? DB.devis : DB.devis.filter(d => d.createdBy === currentUser.id);
+  const filtered = currentFilter === 'all' ? all : all.filter(d => d.status === currentFilter);
+  const el = document.getElementById('full-devis-list');
+  el.innerHTML = filtered.length ? filtered.map(d=>devisRowHTML(d)).join('') : '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">Aucun devis</div></div>';
+}
+
+function renderAdmin() {
+  if (currentUser.role !== 'admin') return;
+  // Employees
+  const emps = DB.users.filter(u => u.role !== 'admin');
+  document.getElementById('employee-list').innerHTML = emps.length
+    ? emps.map(e => `<div class="employee-row">
+        <div class="emp-info">
+          <div class="avatar avatar-emp" style="font-size:12px">${e.name[0]}</div>
+          <div class="emp-meta"><div class="emp-name">${e.name}</div><div class="emp-username">${e.username}</div></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="font-size:11px;color:var(--muted)">${DB.devis.filter(d=>d.createdBy===e.id).length} devis</span>
+          <button class="btn btn-red btn-sm" onclick="deleteEmployee('${e.id}')">Supprimer</button>
+        </div>
+      </div>`).join('')
+    : '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">Aucun employé</div>';
+
+  // Pending devis
+  const pending = DB.devis.filter(d => d.status === 'pending');
+  document.getElementById('pending-count').textContent = pending.length;
+  document.getElementById('admin-pending-list').innerHTML = pending.length
+    ? pending.map(d => devisRowHTML(d, true)).join('')
+    : '<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-text">Aucun devis en attente</div></div>';
+}
+
+// ═══════════════════════════════════════════════
+// EMPLOYEES
+// ═══════════════════════════════════════════════
+function openAddEmployee() { openModal('emp-modal'); }
+
+function saveEmployee() {
+  const name = document.getElementById('emp-name').value.trim();
+  const username = document.getElementById('emp-username').value.trim();
+  const pass = document.getElementById('emp-pass').value;
+  if (!name || !username || !pass) { notify('Remplissez tous les champs.','red'); return; }
+  if (DB.users.find(u => u.username === username)) { notify('Identifiant déjà utilisé.','red'); return; }
+  DB.users.push({ id: 'emp_' + Date.now(), username, password: pass, name, role: 'employee' });
+  saveData();
+  closeModal('emp-modal');
+  document.getElementById('emp-name').value = '';
+  document.getElementById('emp-username').value = '';
+  document.getElementById('emp-pass').value = '';
+  notify('Compte employé créé !', 'green');
+  renderAdmin();
+}
+
+function deleteEmployee(id) {
+  if (!confirm('Supprimer cet employé ?')) return;
+  DB.users = DB.users.filter(u => u.id !== id);
+  saveData();
+  notify('Employé supprimé.', 'red');
+  renderAdmin();
+}
+
+// ═══════════════════════════════════════════════
+// CALCULATEUR LAIZE
+// ═══════════════════════════════════════════════
+let laizeLines = [];
+
+function calcLaize() {
+  const client = parseFloat(document.getElementById('lz-client')?.value) || 0;
+  const stock  = parseFloat(document.getElementById('lz-stock')?.value) || 0;
+  const pistes = parseInt(document.getElementById('lz-pistes')?.value) || 1;
+  const qte    = parseFloat(document.getElementById('lz-qte')?.value) || 0;
+  const prix   = parseFloat(document.getElementById('lz-prix')?.value) || 0;
+  const type   = document.getElementById('lz-type')?.value || '';
+  const res    = document.getElementById('lz-result');
+  if (!res) return;
+
+  if (!client || !stock) { res.innerHTML = '<div style="color:#94a3b8;text-align:center;padding:40px 0;font-size:13px">Remplissez les cases</div>'; return; }
+
+  const laize_utile   = client * pistes;       // mm utilisés par les pistes
+  const dechet_total  = stock - laize_utile;   // mm de déchet
+  const pct_dechet    = stock > 0 ? (dechet_total / stock * 100) : 0;
+  const pct_utile     = 100 - pct_dechet;
+  const qte_dechet_kg = qte * (dechet_total / stock);
+  const cout_dechet   = qte_dechet_kg * prix;
+
+  if (dechet_total < 0) {
+    res.innerHTML = `<div style="background:#fee2e2;border-radius:10px;padding:20px;color:#dc2626;font-weight:700;font-size:14px">⚠️ Impossible — ${pistes} piste(s) × ${client}mm = ${laize_utile}mm > Laize stock ${stock}mm</div>`;
+    return;
+  }
+
+  const couleur = pct_dechet === 0 ? '#16a34a' : pct_dechet < 5 ? '#b45309' : '#dc2626';
+  const emoji   = pct_dechet === 0 ? '✅' : pct_dechet < 5 ? '⚠️' : '🔴';
+
+  res.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="background:#eaf3ff;border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:10px;font-weight:700;color:#1d6fcf;text-transform:uppercase;margin-bottom:6px">Laize utile (${pistes} piste${pistes>1?'s':''})</div>
+        <div style="font-size:22px;font-weight:800;color:#1d6fcf">${laize_utile} mm</div>
+      </div>
+      <div style="background:${pct_dechet===0?'#dcfce7':'#fef9c3'};border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:10px;font-weight:700;color:${couleur};text-transform:uppercase;margin-bottom:6px">${emoji} Déchet</div>
+        <div style="font-size:22px;font-weight:800;color:${couleur}">${dechet_total} mm</div>
+      </div>
+      <div style="background:#f0f7ff;border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:10px;font-weight:700;color:#4a80b8;text-transform:uppercase;margin-bottom:6px">% Utilisé</div>
+        <div style="font-size:22px;font-weight:800;color:#1d6fcf">${pct_utile.toFixed(1)}%</div>
+        <div style="background:#e2edf7;border-radius:4px;height:8px;margin-top:6px;overflow:hidden">
+          <div style="background:#1d6fcf;height:100%;width:${pct_utile.toFixed(1)}%;border-radius:4px"></div>
+        </div>
+      </div>
+      <div style="background:#fff3e0;border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:10px;font-weight:700;color:#b45309;text-transform:uppercase;margin-bottom:6px">Coût déchet</div>
+        <div style="font-size:16px;font-weight:800;color:${couleur}">${Math.round(cout_dechet).toLocaleString('fr-FR')} F</div>
+        <div style="font-size:11px;color:#92400e;margin-top:2px">${qte_dechet_kg.toFixed(1)} kg perdus</div>
+      </div>
+    </div>
+  `;
+}
+
+function addLaizeLine() {
+  const client = parseFloat(document.getElementById('lz-client')?.value) || 0;
+  const stock  = parseFloat(document.getElementById('lz-stock')?.value) || 0;
+  const pistes = parseInt(document.getElementById('lz-pistes')?.value) || 1;
+  const qte    = parseFloat(document.getElementById('lz-qte')?.value) || 0;
+  const prix   = parseFloat(document.getElementById('lz-prix')?.value) || 0;
+  const type   = document.getElementById('lz-type')?.value || '';
+  if (!client || !stock || !qte) { notify('Remplissez toutes les cases.','red'); return; }
+  const laize_utile  = client * pistes;
+  const dechet       = stock - laize_utile;
+  if (dechet < 0) { notify('Laize stock insuffisante !','red'); return; }
+  const pct          = stock > 0 ? (dechet/stock*100) : 0;
+  const qte_dechet   = qte * (dechet/stock);
+  const cout_dechet  = qte_dechet * prix;
+  laizeLines.push({ type, client, stock, pistes, qte, prix, dechet, pct, qte_dechet, cout_dechet });
+  renderLaizeTable();
+  notify('Laize ajoutée !','green');
+}
+
+function removeLaizeLine(idx) {
+  laizeLines.splice(idx, 1);
+  renderLaizeTable();
+}
+
+function clearLaizes() {
+  if (laizeLines.length && !confirm('Effacer toutes les laizes ?')) return;
+  laizeLines = [];
+  renderLaizeTable();
+}
+
+function renderLaizeTable() {
+  const el = document.getElementById('lz-lines');
+  if (!laizeLines.length) {
+    el.innerHTML = '<div style="text-align:center;padding:32px;color:#94a3b8;font-size:13px">Aucune laize ajoutée</div>';
+    document.getElementById('lz-total-row').style.display = 'none';
+    return;
+  }
+  let totalQte = 0, totalCout = 0;
+  el.innerHTML = laizeLines.map((l, i) => {
+    totalQte  += l.qte;
+    totalCout += l.cout_dechet;
+    const couleur = l.pct === 0 ? '#16a34a' : l.pct < 5 ? '#b45309' : '#dc2626';
+    return `<div style="display:grid;grid-template-columns:80px 60px 90px 90px 70px 70px 80px 100px 80px;gap:0;padding:12px 16px;border-bottom:1px solid #ccdff0;align-items:center;background:${i%2===0?'#fff':'#f5f9ff'}">
+      <span style="font-weight:700;color:#0f172a;font-size:13px">${l.type}</span>
+      <span style="font-weight:700;color:#0f172a;font-size:13px">${l.pistes}</span>
+      <span style="font-weight:700;color:#0f172a;font-size:13px">${l.client}mm</span>
+      <span style="font-weight:700;color:#0f172a;font-size:13px">${l.stock}mm</span>
+      <span style="font-weight:800;color:${couleur};font-size:13px">${l.dechet}mm</span>
+      <span style="font-weight:800;color:${couleur};font-size:13px">${l.pct.toFixed(1)}%</span>
+      <span style="font-weight:700;color:#0f172a;font-size:13px">${l.qte.toLocaleString('fr-FR')}</span>
+      <span style="font-weight:800;color:${couleur};font-size:13px">${Math.round(l.cout_dechet).toLocaleString('fr-FR')} F</span>
+      <button onclick="removeLaizeLine(${i})" style="background:#fee2e2;border:none;border-radius:6px;color:#dc2626;font-size:11px;font-weight:700;padding:4px 8px;cursor:pointer">✕</button>
+    </div>`;
+  }).join('');
+
+  const tr = document.getElementById('lz-total-row');
+  tr.style.display = 'grid';
+  document.getElementById('lz-total-qte').textContent = totalQte.toLocaleString('fr-FR') + ' kg';
+  document.getElementById('lz-total-cout').textContent = Math.round(totalCout).toLocaleString('fr-FR') + ' F';
+}
+
+// Close modal on overlay click
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
